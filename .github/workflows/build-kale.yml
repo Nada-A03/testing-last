@@ -1,0 +1,31 @@
+name: Build Kale Prebuilt Extension
+on: [workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Kale
+        uses: actions/checkout@v4
+        with:
+          repository: kubeflow/kale
+          ref: v0.7.0
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '16'
+      - name: Install dependencies
+        run: |
+          pip install jupyterlab==3.6.8 jupyter-packaging setuptools wheel
+          cd labextension && npm install && npm run build
+      - name: Build Wheel
+        run: |
+          python setup.py bdist_wheel
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kale-wheel
+          path: dist/*.whl
